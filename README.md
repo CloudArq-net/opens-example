@@ -16,6 +16,8 @@ Two pull requests stand open here on purpose:
 It exits 3 where a door opens, 4 where it cannot tell, and 0 where no door opens, so the pull request fails
 on the first two.
 
+The check runs when a pull request opens and at each new commit on it.
+
 It uses no secret and signs in to no AWS account. Every role, account number and repository name in
 [`main.tf`](main.tf) is made up, and [`terraform.tfstate`](terraform.tfstate) is written by hand to say what
 "now" is. In a repository of your own the state stays where it is; the last two lines of the check are all
