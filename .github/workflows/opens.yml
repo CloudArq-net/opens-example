@@ -1,0 +1,42 @@
+name: opens
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  opens:
+    name: Does this open a door?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # The commit of CloudArq-net/cloudarq the check is built from.
+      CLOUDARQ: 6948f3a8c50562e2f8ababedc679aa52729120ed
+      # No account is signed in to. The provider wants a key before it plans, and never uses it.
+      AWS_ACCESS_KEY_ID: none
+      AWS_SECRET_ACCESS_KEY: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.27.1
+          cache: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.5
+          terraform_wrapper: false
+      - name: Build cloudarq
+        run: go install "github.com/CloudArq-net/cloudarq/cmd/cloudarq@$CLOUDARQ"
+      - name: Plan
+        run: |
+          terraform init -input=false -lockfile=readonly
+          terraform plan -input=false -refresh=false -out=plan.tfplan
+      - name: Does it open a door?
+        run: |
+          terraform show -json plan.tfplan > plan.json
+          cloudarq opens plan.json
